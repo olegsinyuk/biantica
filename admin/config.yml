@@ -1,0 +1,41 @@
+backend:
+  name: git-gateway
+  branch: main
+
+media_folder: "media"
+public_folder: "/media"
+
+collections:
+  - name: "products"
+    label: "Товары"
+    files:
+      - name: "all-products"
+        label: "Список товаров"
+        file: "data/products.json"
+        format: json
+        fields:
+          - name: "products"
+            label: "Товары"
+            widget: "list"
+            fields:
+              - { name: "slug", label: "ID товара (латиницей)", widget: "string" }
+              - { name: "name", label: "Название", widget: "string" }
+              - { name: "price", label: "Цена", widget: "number" }
+              - { name: "image", label: "Фото", widget: "image" }
+              - name: "category"
+                label: "Категория"
+                widget: "select"
+                options:
+                  - { label: "Свечи", value: "candles" }
+                  - { label: "Кашпо", value: "planters" }
+                  - { label: "Диффузоры", value: "diffusers" }
+                  - { label: "Подарки", value: "gifts" }
+              - { name: "categoryLabel", label: "Надпись категории", widget: "string" }
+              - { name: "description", label: "Описание", widget: "text" }
+              - name: "status"
+                label: "Статус"
+                widget: "select"
+                options:
+                  - { label: "Предзаказ", value: "preorder" }
+                  - { label: "В наличии", value: "stock" }
+              - { name: "note", label: "Примечание (дата/остаток)", widget: "string", required: false }

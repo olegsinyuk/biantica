@@ -1,0 +1,89 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Корзина — Biantica</title>
+<link rel="stylesheet" href="/styles.css"><style>
+.cart-empty{text-align:center;padding:60px 20px;color:var(--muted)}
+.cart-list{margin-top:28px}
+.cart-row{display:grid;grid-template-columns:80px 1fr auto auto;gap:16px;align-items:center;padding:18px 0;border-bottom:1px solid var(--line)}
+.cart-row img{width:80px;height:100px;object-fit:cover;border-radius:2px;background:#e9dfd3}
+.cart-name{font-family:var(--serif);font-size:17px;margin:0}
+.cart-cat{color:var(--muted);font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin:4px 0 0}
+.qty{display:inline-flex;align-items:center;gap:0;border:1px solid var(--line);border-radius:2px}
+.qty button{width:32px;height:32px;border:0;background:transparent;cursor:pointer;font-size:16px;color:var(--ink)}
+.qty button:hover{background:rgba(39,33,27,.06)}
+.qty span{width:32px;text-align:center;font-size:14px;font-weight:600}
+.cart-price{font-weight:600;font-size:16px;white-space:nowrap}
+.cart-remove{background:none;border:0;color:var(--muted);font-size:11px;cursor:pointer;text-decoration:underline;margin-top:6px;padding:0}
+.cart-remove:hover{color:var(--terra)}
+.cart-summary{display:flex;justify-content:space-between;align-items:center;margin-top:32px;padding-top:24px;border-top:2px solid var(--ink);flex-wrap:wrap;gap:16px}
+.cart-total{font-family:var(--serif);font-size:28px}
+.cart-actions{display:flex;gap:12px;flex-wrap:wrap}
+@media(max-width:640px){
+  .cart-row{grid-template-columns:60px 1fr;gap:12px}
+  .cart-row img{width:60px;height:75px}
+  .cart-price,.cart-qty-wrap{grid-column:2}
+  .cart-summary{flex-direction:column;align-items:flex-start}
+  .cart-total{font-size:22px}
+}
+</style></head><body>
+<header class="site-header"><div class="header-inner">
+<a class="brand" href="/"><span class="brand-name">BIANTICA</span><span class="brand-sub">Новосибирск · ручная работа</span></a>
+<nav class="primary-nav"><a href="/catalog">Каталог</a><a href="/about">О нас</a><a href="/delivery">Доставка и оплата</a><a href="/contacts">Контакты</a></nav>
+<div class="header-tools"><a href="/cart" class="cart-pill">Корзина <b data-cart-count>0</b></a>
+<button class="menu-toggle" data-menu-toggle aria-label="Меню"><span class="bar"></span><span class="bar"></span><span class="bar"></span></button></div>
+</div></header>
+
+<main class="page">
+<div class="kicker">Корзина</div>
+<h1>То, что вы выбрали</h1>
+<div id="cart"></div>
+</main>
+
+<footer class="site-footer"><div class="footer-inner"><div class="footer-top">
+<div class="footer-brand"><div class="brand brand--footer"><span class="brand-name">BIANTICA</span></div><p class="footer-tagline">Смелый декор ручной работы. Новосибирск.</p></div>
+<div class="footer-contact"><p class="footer-label">Шоурум</p><address>Новосибирск,<br>ул. Коммунистическая, 1</address><a class="footer-phone" href="tel:+79130000000">+7 913 000-00-00</a></div>
+<div class="footer-social"><p class="footer-label">Соцсети</p><a href="https://instagram.com/biantica.home">Instagram <span>@biantica.home</span></a><a href="https://vk.com/biantica">VK <span>vk.com/biantica</span></a></div>
+</div><div class="footer-bottom"><span>© Biantica</span><span>Сделано руками в Новосибирске</span></div></div></footer>
+
+<script src="/app.js"></script>
+<script>
+// ===== РЕНДЕР КОРЗИНЫ =====
+const cart = document.getElementById('cart');
+const items = bianticaCart.all();
+
+if (items.length === 0) {
+  cart.innerHTML = '<div class="cart-empty"><p>Корзина пока пуста.</p><p style="margin-top:20px"><a class="btn" href="/catalog">В каталог →</a></p></div>';
+} else {
+  let html = '<div class="cart-list">';
+  items.forEach(i => {
+    html += `
+      <div class="cart-row" data-id="${i.id}">
+        <img src="/media/${i.img}" alt="${i.name}">
+        <div>
+          <p class="cart-name">${i.name}</p>
+          <p class="cart-cat">${i.cat}</p>
+          <button class="cart-remove" onclick="bianticaCart.remove('${i.id}');render();">Удалить</button>
+        </div>
+        <div class="cart-qty-wrap">
+          <div class="qty">
+            <button onclick="bianticaCart.setQty('${i.id}',${i.qty-1});render();">−</button>
+            <span>${i.qty}</span>
+            <button onclick="bianticaCart.setQty('${i.id}',${i.qty+1});render();">+</button>
+          </div>
+        </div>
+        <div class="cart-price">${(i.price * i.qty).toLocaleString('ru-RU')} ₽</div>
+      </div>`;
+  });
+  html += `</div>
+    <div class="cart-summary">
+      <div class="cart-total">Итого: ${bianticaCart.total().toLocaleString('ru-RU')} ₽</div>
+      <div class="cart-actions">
+        <a class="btn" href="/checkout">Оформить заказ →</a>
+        <a class="btn" style="background:transparent;color:var(--ink);border:1px solid var(--ink)" href="/catalog">Продолжить покупки</a>
+      </div>
+    </div>`;
+  cart.innerHTML = html;
+}
+
+function render() { location.reload(); }
+</script>
+</body></html>

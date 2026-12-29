@@ -1,0 +1,12 @@
+{
+  "products": [
+    { "slug": "candle-sheep", "name": "Свеча-барашек «Маршал»", "price": 1900, "image": "/media/sheep.jpg", "category": "candles", "categoryLabel": "Свечи", "description": "Скульптурная свеча из соевого воска. Стоит как объект, горит как свеча.", "status": "preorder", "note": "Отгрузка 20 декабря" },
+    { "slug": "candle-terra", "name": "Свеча «Терра»", "price": 2200, "image": "/media/terra.jpg", "category": "candles", "categoryLabel": "Свечи", "description": "Ароматическая свеча в терракотовом гипсовом сосуде.", "status": "stock", "note": "Готова к отправке" },
+    { "slug": "candle-dune", "name": "Свеча «Дюна»", "price": 2000, "image": "/media/dune.jpg", "category": "candles", "categoryLabel": "Свечи", "description": "Тёплый древесный аромат, оливковый воск, деревянный фитиль.", "status": "stock", "note": "Готов к отправке" },
+    { "slug": "planter-arch", "name": "Кашпо «Арха»", "price": 1600, "image": "/media/arch.jpg", "category": "planters", "categoryLabel": "Кашпо", "description": "Гипс ручной формовки для суккулентов и зелени.", "status": "stock", "note": "Готово к отправке" },
+    { "slug": "planter-svod", "name": "Кашпо «Свод»", "price": 1800, "image": "/media/hero-planters.jpg", "category": "planters", "categoryLabel": "Кашпо", "description": "Новая авторская форма из высокопрочного гипса.", "status": "preorder", "note": "Отгрузка 28 декабря" },
+    { "slug": "diffuser-vetiver", "name": "Диффузор «Ветивер»", "price": 2800, "image": "/media/vetiver.jpg", "category": "diffusers", "categoryLabel": "Диффузоры", "description": "Дымчатое стекло, ветивер и кедр. Аромат без огня на два-три месяца.", "status": "stock", "note": "Готов к отправке" },
+    { "slug": "gift-tishina", "name": "Набор «Тишина»", "price": 4900, "image": "/media/set.jpg", "category": "gifts", "categoryLabel": "Подарки", "description": "Свеча, диффузор и сухая роза в крафтовой коробке. Можно дарить сразу.", "status": "preorder", "note": "Осталось 12 из 25" },
+    { "slug": "gift-rosa", "name": "Сухая роза «Роза»", "price": 600, "image": "/media/rosa.jpg", "category": "gifts", "categoryLabel": "Подарки", "description": "Декоративный элемент для композиций и подарков.", "status": "stock", "note": "Готово к отправке" }
+  ]
+}

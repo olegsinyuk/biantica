@@ -1,0 +1,203 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Админка заказов — Biantica</title>
+<link rel="stylesheet" href="/styles.css"><style>
+.admin-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:32px;flex-wrap:wrap;gap:16px}
+.admin-title{font-family:var(--serif);font-size:32px;font-weight:400;margin:0}
+.admin-stats{display:flex;gap:24px;flex-wrap:wrap}
+.stat{background:var(--ivory-2);padding:16px 20px;border-radius:2px;border:1px solid var(--line)}
+.stat-value{font-size:24px;font-weight:600;color:var(--ink)}
+.stat-label{font-size:11px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-top:4px}
+.filters{display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap}
+.filter-btn{padding:8px 14px;border:1px solid var(--line);border-radius:2px;background:transparent;color:var(--ink);font-size:11px;letter-spacing:.06em;cursor:pointer;transition:.2s}
+.filter-btn.is-active,.filter-btn:hover{background:var(--ink);color:var(--ivory-2);border-color:var(--ink)}
+.orders-table{width:100%;border-collapse:collapse;background:var(--ivory-2);border-radius:2px;overflow:hidden}
+.orders-table th,.orders-table td{padding:14px 16px;text-align:left;border-bottom:1px solid var(--line);font-size:13px}
+.orders-table th{background:rgba(39,33,27,.04);font-weight:600;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.orders-table tr:hover{background:rgba(178,90,60,.03)}
+.order-id{font-weight:600;color:var(--terra-dark)}
+.order-date{color:var(--muted);font-size:12px}
+.order-customer{font-weight:500}
+.order-phone{color:var(--muted);font-size:12px}
+.order-total{font-weight:600;white-space:nowrap}
+.status-select{padding:6px 10px;border:1px solid var(--line);border-radius:2px;background:var(--ivory);font-size:12px;color:var(--ink);cursor:pointer}
+.delete-btn{background:none;border:0;color:var(--muted);cursor:pointer;font-size:11px;text-decoration:underline;padding:0}
+.delete-btn:hover{color:var(--terra)}
+.export-btn{padding:10px 16px;border:1px solid var(--ink);border-radius:2px;background:transparent;color:var(--ink);font-size:12px;letter-spacing:.06em;cursor:pointer;transition:.2s}
+.export-btn:hover{background:var(--ink);color:var(--ivory-2)}
+.empty-state{text-align:center;padding:80px 20px;color:var(--muted)}
+.login-form{max-width:400px;margin:80px auto;text-align:center}
+.login-form input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:2px;background:var(--ivory-2);font:inherit;font-size:15px;margin:16px 0}
+.login-form button{width:100%;padding:14px;border:0;border-radius:2px;background:var(--terra);color:#fff9f2;font-size:13px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;cursor:pointer}
+.diag{font-size:11px;color:var(--muted);margin-bottom:16px;font-family:monospace;background:var(--ivory-2);padding:8px 12px;border-radius:2px;border:1px solid var(--line)}
+@media(max-width:768px){
+  .orders-table{font-size:11px}
+  .orders-table th,.orders-table td{padding:10px 8px}
+  .admin-stats{gap:12px}
+  .stat{padding:12px 14px}
+  .stat-value{font-size:20px}
+}
+</style></head><body>
+
+<div id="login-screen" class="login-form">
+  <h1 style="font-family:var(--serif);font-size:28px;margin:0">Вход в админку</h1>
+  <p style="color:var(--muted);margin:12px 0 0">Введите пароль для доступа к заказам</p>
+  <input type="password" id="password" placeholder="Пароль" autofocus>
+  <button onclick="checkPassword()">Войти</button>
+  <p id="error" style="color:var(--terra);margin-top:12px;display:none">Неверный пароль</p>
+</div>
+
+<div id="admin-content" style="display:none">
+<header class="site-header"><div class="header-inner">
+<a class="brand" href="/"><span class="brand-name">BIANTICA</span><span class="brand-sub">Админ-панель</span></a>
+<nav class="primary-nav"><a href="/">Сайт</a><a href="/catalog">Каталог</a><a href="/cart">Корзина</a></nav>
+<div class="header-tools"><button class="menu-toggle" data-menu-toggle aria-label="Меню"><span class="bar"></span><span class="bar"></span><span class="bar"></span></button></div>
+</div></header>
+
+<main class="page">
+  <div class="admin-header">
+    <h1 class="admin-title">Заказы</h1>
+    <div class="admin-stats">
+      <div class="stat"><div class="stat-value" id="stat-total">0</div><div class="stat-label">Всего заказов</div></div>
+      <div class="stat"><div class="stat-value" id="stat-revenue">0 ₽</div><div class="stat-label">Выручка</div></div>
+      <div class="stat"><div class="stat-value" id="stat-pending">0</div><div class="stat-label">Ожидают</div></div>
+    </div>
+  </div>
+
+  <div class="filters" id="filters">
+    <button class="filter-btn is-active" data-status="all">Все</button>
+    <button class="filter-btn" data-status="new">Новые</button>
+    <button class="filter-btn" data-status="paid">Оплачены</button>
+    <button class="filter-btn" data-status="packed">Собраны</button>
+    <button class="filter-btn" data-status="shipped">Отправлены</button>
+    <button class="filter-btn" data-status="delivered">Доставлены</button>
+  </div>
+
+  <div style="margin-bottom:20px"><button class="export-btn" onclick="exportCSV()">📥 Экспорт в CSV</button></div>
+
+  <div id="diag" class="diag"></div>
+
+  <div id="orders-container"></div>
+</main>
+
+<footer class="site-footer"><div class="footer-inner"><div class="footer-top">
+<div class="footer-brand"><div class="brand brand--footer"><span class="brand-name">BIANTICA</span></div><p class="footer-tagline">Админ-панель</p></div>
+<div class="footer-contact"><p class="footer-label">Управление</p><p style="color:#f3ecdf;font-size:14px">Заказы, статусы, экспорт</p></div>
+<div class="footer-social"><p class="footer-label">Навигация</p><a href="/" style="color:#f3ecdf">На сайт</a></div>
+</div><div class="footer-bottom"><span>© Biantica</span><span>Админка</span></div></div></footer>
+</div>
+
+<script>
+// ===== ПЕРЕМЕННЫЕ (в самом верху!) =====
+const ADMIN_PASSWORD = 'biantica2026';
+let orders = [];
+let currentFilter = 'all';
+
+// ===== ФУНКЦИИ =====
+function checkPassword() {
+  if (document.getElementById('password').value === ADMIN_PASSWORD) {
+    sessionStorage.setItem('admin_auth', 'true');
+    showAdmin();
+  } else {
+    document.getElementById('error').style.display = 'block';
+  }
+}
+
+function showAdmin() {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('admin-content').style.display = 'block';
+  loadOrders();
+}
+
+function sanitize(raw) {
+  if (!Array.isArray(raw)) return [];
+  return raw.map(o => {
+    const items = Array.isArray(o.items) ? o.items.map(i => ({
+      id: i.id || 'unknown',
+      name: i.name || 'Товар',
+      price: Number(i.price) || 0,
+      qty: Number(i.qty) || 1,
+      img: i.img || 'sheep.jpg',
+      cat: i.cat || 'Товар'
+    })) : [];
+    const total = Number(o.total) || items.reduce((s, i) => s + i.price * i.qty, 0);
+    return {
+      id: o.id || 'B-000000',
+      date: o.date || '',
+      items,
+      total,
+      status: o.status || 'new',
+      customer: (o.customer && typeof o.customer === 'object') ? o.customer : {}
+    };
+  });
+}
+
+function loadOrders() {
+  orders = sanitize(JSON.parse(localStorage.getItem('biantica_orders') || '[]'));
+  const d = document.getElementById('diag');
+  if (d) d.textContent = '📍 ' + location.origin + ' | Заказов в памяти: ' + orders.length;
+  renderOrders();
+  updateStats();
+}
+
+function renderOrders() {
+  const container = document.getElementById('orders-container');
+  const filtered = currentFilter === 'all' ? orders : orders.filter(o => o.status === currentFilter);
+  if (filtered.length === 0) { container.innerHTML = '<div class="empty-state"><p>Заказов нет</p></div>'; return; }
+
+  let html = '<table class="orders-table"><thead><tr><th>№</th><th>Дата</th><th>Клиент</th><th>Телефон</th><th>Доставка</th><th>Сумма</th><th>Статус</th><th></th></tr></thead><tbody>';
+  filtered.forEach(o => {
+    html += `<tr>
+      <td class="order-id">${o.id}</td>
+      <td class="order-date">${o.date}</td>
+      <td class="order-customer">${o.customer.name || '—'}</td>
+      <td class="order-phone">${o.customer.phone || '—'}</td>
+      <td>${deliveryLabel(o.customer.delivery)}</td>
+      <td class="order-total">${o.total.toLocaleString('ru-RU')} ₽</td>
+      <td><select class="status-select" onchange="updateStatus('${o.id}', this.value)">
+        ${['new','paid','packed','shipped','delivered'].map(s => `<option value="${s}" ${o.status===s?'selected':''}>${statusLabel(s)}</option>`).join('')}
+      </select></td>
+      <td><button class="delete-btn" onclick="deleteOrder('${o.id}')">Удалить</button></td>
+    </tr>`;
+  });
+  html += '</tbody></table>';
+  container.innerHTML = html;
+}
+
+function updateStats() {
+  document.getElementById('stat-total').textContent = orders.length;
+  document.getElementById('stat-revenue').textContent = orders.reduce((s, o) => s + o.total, 0).toLocaleString('ru-RU') + ' ₽';
+  document.getElementById('stat-pending').textContent = orders.filter(o => o.status === 'new').length;
+}
+
+function updateStatus(id, status) {
+  const o = orders.find(x => x.id === id);
+  if (o) { o.status = status; localStorage.setItem('biantica_orders', JSON.stringify(orders)); renderOrders(); updateStats(); }
+}
+
+function deleteOrder(id) {
+  if (confirm('Удалить заказ ' + id + '?')) { orders = orders.filter(o => o.id !== id); localStorage.setItem('biantica_orders', JSON.stringify(orders)); renderOrders(); updateStats(); }
+}
+
+function exportCSV() {
+  const headers = ['ID','Дата','Клиент','Телефон','Email','Доставка','Адрес','Комментарий','Состав','Сумма','Статус'];
+  const rows = orders.map(o => [o.id, o.date, o.customer.name||'', o.customer.phone||'', o.customer.email||'', deliveryLabel(o.customer.delivery), o.customer.address||'', o.customer.comment||'', o.items.map(i=>`${i.name} x${i.qty}`).join('; '), o.total, o.status]);
+  const csv = [headers, ...rows].map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob(['\ufeff'+csv], {type:'text/csv;charset=utf-8;'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `biantica-orders-${new Date().toISOString().slice(0,10)}.csv`; a.click();
+}
+
+function deliveryLabel(v){return {pickup:'Самовывоз',cdek:'СДЭК',post:'Почта',world:'Международная'}[v]||v;}
+function statusLabel(s){return {new:'Новый',paid:'Оплачен',packed:'Собран',shipped:'Отправлен',delivered:'Доставлен'}[s]||s;}
+
+// ===== АВТОЗАГРУЗКА (после всех функций) =====
+document.getElementById('password').addEventListener('keypress', e => { if (e.key === 'Enter') checkPassword(); });
+if (sessionStorage.getItem('admin_auth') === 'true') showAdmin();
+
+document.querySelectorAll('.filter-btn').forEach(btn => btn.addEventListener('click', () => {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('is-active'));
+  btn.classList.add('is-active'); currentFilter = btn.dataset.status; renderOrders();
+}));
+
+document.addEventListener('click', e => { const t = e.target.closest('[data-menu-toggle]'); if (t) t.closest('.site-header').classList.toggle('is-open'); });
+</script>
+</body></html>

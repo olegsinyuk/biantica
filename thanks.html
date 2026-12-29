@@ -1,0 +1,68 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Заказ принят — Biantica</title>
+<link rel="stylesheet" href="/styles.css"><style>
+.thanks{text-align:center;padding:80px 20px 120px}
+.thanks h1{margin:24px auto 0;max-width:14ch}
+.order-box{background:var(--ivory-2);border:1px solid var(--line);border-radius:2px;padding:28px;max-width:560px;margin:36px auto 0;text-align:left}
+.order-box h3{font-family:var(--serif);font-weight:400;font-size:20px;margin:0 0 16px}
+.order-row{display:flex;justify-content:space-between;padding:8px 0;font-size:14px;border-bottom:1px solid var(--line)}
+.order-row:last-child{border:0}
+.order-total{font-weight:600;font-size:16px;margin-top:8px}
+.copy-btn{margin-top:16px;padding:10px 16px;border:1px solid var(--ink);border-radius:2px;background:transparent;cursor:pointer;font-size:12px;letter-spacing:.08em}
+.copy-btn:hover{background:var(--ink);color:var(--ivory-2)}
+</style></head><body>
+<header class="site-header"><div class="header-inner">
+<a class="brand" href="/"><span class="brand-name">BIANTICA</span><span class="brand-sub">Новосибирск · ручная работа</span></a>
+<nav class="primary-nav"><a href="/catalog">Каталог</a><a href="/about">О нас</a><a href="/delivery">Доставка и оплата</a><a href="/contacts">Контакты</a></nav>
+<div class="header-tools"><a href="/cart" class="cart-pill">Корзина <b data-cart-count>0</b></a>
+<button class="menu-toggle" data-menu-toggle aria-label="Меню"><span class="bar"></span><span class="bar"></span><span class="bar"></span></button></div>
+</div></header>
+
+<main class="page thanks">
+<div class="kicker">Готово</div>
+<h1>Спасибо за заказ!</h1>
+<p style="max-width:52ch;margin:18px auto 0">Мы получили его и свяжемся с вами в течение дня, чтобы подтвердить детали и согласовать оплату/доставку.</p>
+
+<div class="order-box" id="order-box">
+  <h3>Ваш заказ <span id="order-id"></span></h3>
+  <div id="order-items"></div>
+  <div class="order-row order-total"><span>Итого</span><span id="order-total"></span></div>
+  <button class="copy-btn" onclick="copyOrder()">📋 Скопировать детали заказа</button>
+</div>
+
+<p style="margin-top:32px"><a class="btn" href="/catalog">Вернуться в каталог</a></p>
+</main>
+
+<footer class="site-footer"><div class="footer-inner"><div class="footer-top">
+<div class="footer-brand"><div class="brand brand--footer"><span class="brand-name">BIANTICA</span></div><p class="footer-tagline">Смелый декор ручной работы. Новосибирск.</p></div>
+<div class="footer-contact"><p class="footer-label">Шоурум</p><address>Новосибирск,<br>ул. Коммунистическая, 1</address><a class="footer-phone" href="tel:+79130000000">+7 913 000-00-00</a></div>
+<div class="footer-social"><p class="footer-label">Соцсети</p><a href="https://instagram.com/biantica.home">Instagram <span>@biantica.home</span></a><a href="https://vk.com/biantica">VK <span>vk.com/biantica</span></a></div>
+</div><div class="footer-bottom"><span>© Biantica</span><span>Сделано руками в Новосибирске</span></div></div></footer>
+
+<script src="/app.js"></script>
+<script>
+const order = JSON.parse(sessionStorage.getItem('last_order') || 'null');
+if (!order) {
+  document.getElementById('order-box').innerHTML = '<p>Последний заказ не найден. Проверьте <a href="/cart">корзину</a>.</p>';
+} else {
+  document.getElementById('order-id').textContent = '№ ' + order.id;
+  let html = '';
+  order.items.forEach(i => {
+    html += `<div class="order-row"><span>${i.name} × ${i.qty}</span><span>${(i.price*i.qty).toLocaleString('ru-RU')} ₽</span></div>`;
+  });
+  html += `<div class="order-row"><span>Клиент</span><span>${order.customer.name}, ${order.customer.phone}</span></div>`;
+  html += `<div class="order-row"><span>Доставка</span><span>${deliveryLabel(order.customer.delivery)}</span></div>`;
+  if (order.customer.address) html += `<div class="order-row"><span>Адрес</span><span>${order.customer.address}</span></div>`;
+  document.getElementById('order-items').innerHTML = html;
+  document.getElementById('order-total').textContent = order.total.toLocaleString('ru-RU') + ' ₽';
+}
+
+function deliveryLabel(v){return {pickup:'Самовывоз',cdek:'СДЭК',post:'Почта России',world:'Международная'}[v]||v;}
+
+function copyOrder(){
+  const o = order;
+  const text = `Заказ №${o.id} от ${o.date}\n${o.items.map(i=>`- ${i.name} × ${i.qty} = ${(i.price*i.qty).toLocaleString('ru-RU')} ₽`).join('\n')}\nИтого: ${o.total.toLocaleString('ru-RU')} ₽\nКлиент: ${o.customer.name}, ${o.customer.phone}\nДоставка: ${deliveryLabel(o.customer.delivery)}${o.customer.address?'\nАдрес: '+o.customer.address:''}${o.customer.comment?'\nКомментарий: '+o.customer.comment:''}`;
+  navigator.clipboard.writeText(text).then(()=>alert('Скопировано! Отправьте текст в Instagram @biantica.home или на почту.'));
+}
+</script>
+</body></html>
