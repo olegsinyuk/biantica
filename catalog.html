@@ -43,7 +43,11 @@ let PRODUCTS = [];
 
 fetch('/data/products.json')
   .then(r => r.json())
-  .then(data => { PRODUCTS = data.products; render('all'); });
+  .then(data => {
+  PRODUCTS = Array.isArray(data) ? data : (data.products || []);
+  console.log('Каталог: товаров в JSON =', PRODUCTS.length, PRODUCTS);
+  render('all');
+});
 
 function render(filter) {
   const grid = document.getElementById('grid');
