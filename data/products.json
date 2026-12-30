@@ -1,12 +1,92 @@
 {
   "products": [
-    { "slug": "candle-sheep", "name": "Свеча-барашек «Маршал»", "price": 1900, "image": "/media/sheep.jpg", "category": "candles", "categoryLabel": "Свечи", "description": "Скульптурная свеча из соевого воска. Стоит как объект, горит как свеча.", "status": "preorder", "note": "Отгрузка 20 декабря" },
-    { "slug": "candle-terra", "name": "Свеча «Терра»", "price": 2200, "image": "/media/terra.jpg", "category": "candles", "categoryLabel": "Свечи", "description": "Ароматическая свеча в терракотовом гипсовом сосуде.", "status": "stock", "note": "Готова к отправке" },
-    { "slug": "candle-dune", "name": "Свеча «Дюна»", "price": 2000, "image": "/media/dune.jpg", "category": "candles", "categoryLabel": "Свечи", "description": "Тёплый древесный аромат, оливковый воск, деревянный фитиль.", "status": "stock", "note": "Готов к отправке" },
-    { "slug": "planter-arch", "name": "Кашпо «Арха»", "price": 1600, "image": "/media/arch.jpg", "category": "planters", "categoryLabel": "Кашпо", "description": "Гипс ручной формовки для суккулентов и зелени.", "status": "stock", "note": "Готово к отправке" },
-    { "slug": "planter-svod", "name": "Кашпо «Свод»", "price": 1800, "image": "/media/hero-planters.jpg", "category": "planters", "categoryLabel": "Кашпо", "description": "Новая авторская форма из высокопрочного гипса.", "status": "preorder", "note": "Отгрузка 28 декабря" },
-    { "slug": "diffuser-vetiver", "name": "Диффузор «Ветивер»", "price": 2800, "image": "/media/vetiver.jpg", "category": "diffusers", "categoryLabel": "Диффузоры", "description": "Дымчатое стекло, ветивер и кедр. Аромат без огня на два-три месяца.", "status": "stock", "note": "Готов к отправке" },
-    { "slug": "gift-tishina", "name": "Набор «Тишина»", "price": 4900, "image": "/media/set.jpg", "category": "gifts", "categoryLabel": "Подарки", "description": "Свеча, диффузор и сухая роза в крафтовой коробке. Можно дарить сразу.", "status": "preorder", "note": "Осталось 12 из 25" },
-    { "slug": "gift-rosa", "name": "Сухая роза «Роза»", "price": 600, "image": "/media/rosa.jpg", "category": "gifts", "categoryLabel": "Подарки", "description": "Декоративный элемент для композиций и подарков.", "status": "stock", "note": "Готово к отправке" }
+    {
+      "price": 1905,
+      "name": "Свеча-барашек «Маршал»",
+      "slug": "candle-sheep",
+      "note": "Отгрузка 20/4 декабря",
+      "status": "preorder",
+      "categoryLabel": "Свечи",
+      "image": "/media/sheep.jpg",
+      "description": "Скульптурная свеча из соевого воска. Стоит как объект, горит как свеча.",
+      "category": "candles"
+    },
+    {
+      "price": 2200,
+      "name": "Свеча «Терра»",
+      "slug": "candle-terra",
+      "note": "Готова к отправке",
+      "status": "stock",
+      "categoryLabel": "Свечи",
+      "image": "/media/terra.jpg",
+      "description": "Ароматическая свеча в терракотовом гипсовом сосуде.",
+      "category": "candles"
+    },
+    {
+      "price": 2000,
+      "name": "Свеча «Дюна»",
+      "slug": "candle-dune",
+      "note": "Готов к отправке",
+      "status": "stock",
+      "categoryLabel": "Свечи",
+      "image": "/media/dune.jpg",
+      "description": "Тёплый древесный аромат, оливковый воск, деревянный фитиль.",
+      "category": "candles"
+    },
+    {
+      "price": 1600,
+      "name": "Кашпо «Арха»",
+      "slug": "planter-arch",
+      "note": "Готово к отправке",
+      "status": "stock",
+      "categoryLabel": "Кашпо",
+      "image": "/media/arch.jpg",
+      "description": "Гипс ручной формовки для суккулентов и зелени.",
+      "category": "planters"
+    },
+    {
+      "price": 1800,
+      "name": "Кашпо «Свод»",
+      "slug": "planter-svod",
+      "note": "Отгрузка 28 декабря",
+      "status": "preorder",
+      "categoryLabel": "Кашпо",
+      "image": "/media/hero-planters.jpg",
+      "description": "Новая авторская форма из высокопрочного гипса.",
+      "category": "planters"
+    },
+    {
+      "price": 2800,
+      "name": "Диффузор «Ветивер»",
+      "slug": "diffuser-vetiver",
+      "note": "Готов к отправке",
+      "status": "stock",
+      "categoryLabel": "Диффузоры",
+      "image": "/media/vetiver.jpg",
+      "description": "Дымчатое стекло, ветивер и кедр. Аромат без огня на два-три месяца.",
+      "category": "diffusers"
+    },
+    {
+      "price": 4900,
+      "name": "Набор «Тишина»",
+      "slug": "gift-tishina",
+      "note": "Осталось 12 из 25",
+      "status": "preorder",
+      "categoryLabel": "Подарки",
+      "image": "/media/set.jpg",
+      "description": "Свеча, диффузор и сухая роза в крафтовой коробке. Можно дарить сразу.",
+      "category": "gifts"
+    },
+    {
+      "price": 600,
+      "name": "Сухая роза «Роза»",
+      "slug": "gift-rosa",
+      "note": "Готово к отправке",
+      "status": "stock",
+      "categoryLabel": "Подарки",
+      "image": "/media/rosa.jpg",
+      "description": "Декоративный элемент для композиций и подарков.",
+      "category": "gifts"
+    }
   ]
 }
