@@ -37,6 +37,7 @@
 <div class="footer-contact"><p class="footer-label">Шоурум</p><address>Новосибирск,<br>ул. Коммунистическая, 1</address><a class="footer-phone" href="tel:+79130000000">+7 913 000-00-00</a></div>
 <div class="footer-social"><p class="footer-label">Соцсети</p><a href="https://instagram.com/biantica.home">Instagram <span>@biantica.home</span></a><a href="https://vk.com/biantica">VK <span>vk.com/biantica</span></a></div>
 </div><div class="footer-bottom"><span>© Biantica</span><span>Сделано руками в Новосибирске</span></div></div></footer>
+
 <script src="/app.js"></script>
 <script>
 let PRODUCTS = [];
@@ -44,16 +45,17 @@ let PRODUCTS = [];
 fetch('/data/products.json')
   .then(r => r.json())
   .then(data => {
-  PRODUCTS = Array.isArray(data) ? data : (data.products || []);
-  console.log('Каталог: товаров в JSON =', PRODUCTS.length, PRODUCTS);
-  render('all');
-});
+    PRODUCTS = Array.isArray(data) ? data : (data.products || []);
+    console.log('Каталог: товаров в JSON =', PRODUCTS.length);
+    render('all');
+  })
+  .catch(err => console.error('Каталог: ошибка загрузки JSON =', err));
 
 function render(filter) {
   const grid = document.getElementById('grid');
   const list = filter === 'all' ? PRODUCTS : PRODUCTS.filter(p => p.category === filter);
   grid.innerHTML = list.map(p => `
-    <article class="arrival-card" data-cat="${p.category}" data-id="${p.slug}" data-img="${p.image.replace('/media/','')}" data-name="${p.name}" data-price="${p.price}">
+    <article class="arrival-card" data-cat="${p.category}" data-id="${p.slug}" data-img="${(p.image||'').replace('/media/','')}" data-name="${p.name}" data-price="${p.price}">
       <div class="arrival-media">
         <span class="arrival-chip ${p.status === 'stock' ? 'is-stock' : ''}">${p.status === 'stock' ? 'В наличии' : 'Предзаказ'}</span>
         <img src="${p.image}" alt="${p.name}">
@@ -64,7 +66,7 @@ function render(filter) {
         <p class="arrival-desc">${p.description}</p>
         <p class="arrival-status">${p.note || ''}</p>
         <div class="arrival-foot">
-          <p class="arrival-price">${p.price.toLocaleString('ru-RU')} ₽</p>
+          <p class="arrival-price">${Number(p.price).toLocaleString('ru-RU')} ₽</p>
           <button class="arrival-btn" onclick="addToCart(this)">В корзину</button>
         </div>
       </div>
