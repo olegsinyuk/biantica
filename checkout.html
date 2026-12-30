@@ -70,10 +70,12 @@
 
 <script src="/app.js"></script>
 <script>
-// ВСТАВЬ СЮДА СВОЙ FORM ID (из URL формы: https://formspree.io/f/XXXXX)
+// ===== НАСТРОЙКИ FORMSPREE =====
+// Вставь сюда свой Form ID из Formspree (например 'xpwdqabr')
 const FORMSPREE_ID = 'mnpvlgvp';
 const FORMSPREE_URL = `https://formspree.io/f/${FORMSPREE_ID}`;
 
+// ===== РЕНДЕР СВОДКИ =====
 const items = bianticaCart.all();
 const empty = document.getElementById('empty-warning');
 const form = document.getElementById('checkout-form');
@@ -85,12 +87,15 @@ if (items.length === 0) {
   form.style.display = 'none';
   empty.style.display = 'block';
 } else {
-  summaryItems.innerHTML = items.map(i =>
-    `<div class="summary-row"><span>${i.name} × ${i.qty}</span><span>${(i.price*i.qty).toLocaleString('ru-RU')} ₽</span></div>`
-  ).join('');
+  let html = '';
+  items.forEach(i => {
+    html += `<div class="summary-row"><span>${i.name} × ${i.qty}</span><span>${(i.price*i.qty).toLocaleString('ru-RU')} ₽</span></div>`;
+  });
+  summaryItems.innerHTML = html;
   summaryTotal.textContent = bianticaCart.total().toLocaleString('ru-RU') + ' ₽';
 }
 
+// ===== ОТПРАВКА ЗАКАЗА НА FORMSPREE =====
 form.addEventListener('submit', async e => {
   e.preventDefault();
   
@@ -99,6 +104,17 @@ form.addEventListener('submit', async e => {
   
   const fd = new FormData(form);
   const customer = Object.fromEntries(fd);
+  
+  // Валидация email (если поле заполнено)
+  const email = (customer.email || '').trim();
+  const emailIsValid = email === '' || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  
+  if (!emailIsValid) {
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Подтвердить заказ';
+    showError('Email некорректен. Исправьте или оставьте поле пустым.');
+    return;
+  }
   
   const order = {
     id: 'B-' + Date.now().toString().slice(-6),
@@ -109,7 +125,28 @@ form.addEventListener('submit', async e => {
     status: 'new'
   };
   
-  // Отправка на Formspree
+  // Формируем тело запроса
+  const body = {
+    _subject: `Новый заказ Biantica №${order.id}`,
+    'Номер заказа': order.id,
+    'Дата': order.date,
+    'Клиент': customer.name,
+    'Телефон': customer.phone,
+    'Email': email || '—',
+    'Способ получения': deliveryLabel(customer.delivery),
+    'Адрес': customer.address || '—',
+    'Комментарий': customer.comment || '—',
+    'Состав заказа': order.items.map(i => 
+      `• ${i.name} × ${i.qty} = ${(i.price*i.qty).toLocaleString('ru-RU')} ₽`
+    ).join('\n'),
+    'Итого': `${order.total.toLocaleString('ru-RU')} ₽`
+  };
+  
+  // _replyto отправляем ТОЛЬКО если email валидный
+  if (email) {
+    body._replyto = email;
+  }
+  
   let sendSuccess = false;
   try {
     const response = await fetch(FORMSPREE_URL, {
@@ -118,32 +155,18 @@ form.addEventListener('submit', async e => {
         'Content-Type': 'application/json',
         'Accept': 'application/json'
       },
-      body: JSON.stringify({
-        _subject: `Новый заказ Biantica №${order.id}`,
-        _replyto: customer.email || customer.phone,
-        'Номер заказа': order.id,
-        'Дата': order.date,
-        'Клиент': customer.name,
-        'Телефон': customer.phone,
-        'Email': customer.email || '—',
-        'Способ получения': deliveryLabel(customer.delivery),
-        'Адрес': customer.address || '—',
-        'Комментарий': customer.comment || '—',
-        'Состав заказа': order.items.map(i => 
-          `• ${i.name} × ${i.qty} = ${(i.price*i.qty).toLocaleString('ru-RU')} ₽`
-        ).join('\n'),
-        'Итого': `${order.total.toLocaleString('ru-RU')} ₽`
-      })
+      body: JSON.stringify(body)
     });
     
     if (response.ok) {
       sendSuccess = true;
       console.log('✅ Formspree ответ:', response.status);
     } else {
-      console.error('❌ Formspree ошибка:', response.status, response.statusText);
+      const errData = await response.json().catch(() => ({}));
+      console.error('❌ Formspree ошибка:', response.status, errData);
     }
   } catch (err) {
-    console.error('❌ Ошибка отправки на Formspree:', err);
+    console.error('❌ Ошибка сети:', err);
   }
   
   // Сохраняем локально (для админки)
@@ -159,32 +182,37 @@ form.addEventListener('submit', async e => {
   
   // Редирект ТОЛЬКО если отправка успешна
   if (sendSuccess) {
-    // Показываем краткое уведомление перед редиректом
     submitBtn.textContent = '✓ Заказ отправлен!';
     submitBtn.style.background = '#10b981';
     setTimeout(() => {
       location.href = '/thanks';
     }, 1500);
   } else {
-    // Показываем ошибку
-    submitBtn.textContent = '✗ Ошибка отправки. Попробуйте ещё раз';
-    submitBtn.style.background = '#ef4444';
+    submitBtn.textContent = 'Подтвердить заказ';
+    submitBtn.style.background = '';
     submitBtn.disabled = false;
-    
-    // Показываем сообщение под кнопкой
-    let errorMsg = document.getElementById('send-error');
-    if (!errorMsg) {
-      errorMsg = document.createElement('p');
-      errorMsg.id = 'send-error';
-      errorMsg.style.cssText = 'color: #ef4444; margin-top: 12px; font-size: 13px;';
-      submitBtn.parentNode.appendChild(errorMsg);
-    }
-    errorMsg.textContent = 'Не удалось отправить заказ. Проверьте подключение к интернету или напишите нам напрямую.';
+    showError('Не удалось отправить заказ. Проверьте подключение к интернету или напишите нам напрямую.');
   }
 });
 
+function showError(msg) {
+  let el = document.getElementById('send-error');
+  if (!el) {
+    el = document.createElement('p');
+    el.id = 'send-error';
+    el.style.cssText = 'color: #ef4444; margin-top: 12px; font-size: 13px;';
+    submitBtn.parentNode.appendChild(el);
+  }
+  el.textContent = msg;
+}
+
 function deliveryLabel(v) {
-  return { pickup:'Самовывоз (Коммунистическая, 1)', cdek:'СДЭК', post:'Почта России', world:'Международная доставка' }[v] || v;
+  return {
+    pickup: 'Самовывоз (Коммунистическая, 1)',
+    cdek: 'СДЭК',
+    post: 'Почта России',
+    world: 'Международная доставка'
+  }[v] || v;
 }
 </script>
-</body></html> // 2
+</body></html>
