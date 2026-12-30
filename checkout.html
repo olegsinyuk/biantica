@@ -93,21 +93,31 @@ if (items.length === 0) {
 
 form.addEventListener('submit', async e => {
   e.preventDefault();
+  
   submitBtn.disabled = true;
   submitBtn.textContent = 'Отправляем...';
-
+  
   const fd = new FormData(form);
   const customer = Object.fromEntries(fd);
+  
   const order = {
     id: 'B-' + Date.now().toString().slice(-6),
     date: new Date().toLocaleString('ru-RU'),
-    items, total: bianticaCart.total(), customer, status: 'new'
+    items: items,
+    total: bianticaCart.total(),
+    customer: customer,
+    status: 'new'
   };
-
+  
+  // Отправка на Formspree
+  let sendSuccess = false;
   try {
-    const r = await fetch(FORMSPREE_URL, {
+    const response = await fetch(FORMSPREE_URL, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json'
+      },
       body: JSON.stringify({
         _subject: `Новый заказ Biantica №${order.id}`,
         _replyto: customer.email || customer.phone,
@@ -119,22 +129,58 @@ form.addEventListener('submit', async e => {
         'Способ получения': deliveryLabel(customer.delivery),
         'Адрес': customer.address || '—',
         'Комментарий': customer.comment || '—',
-        'Состав заказа': order.items.map(i =>
-          `• ${i.name} × ${i.qty} = ${(i.price*i.qty).toLocaleString('ru-RU')} ₽`).join('\n'),
+        'Состав заказа': order.items.map(i => 
+          `• ${i.name} × ${i.qty} = ${(i.price*i.qty).toLocaleString('ru-RU')} ₽`
+        ).join('\n'),
         'Итого': `${order.total.toLocaleString('ru-RU')} ₽`
       })
     });
-    console.log('Formspree ответ:', r.status);
+    
+    if (response.ok) {
+      sendSuccess = true;
+      console.log('✅ Formspree ответ:', response.status);
+    } else {
+      console.error('❌ Formspree ошибка:', response.status, response.statusText);
+    }
   } catch (err) {
-    console.error('Ошибка отправки:', err);
+    console.error('❌ Ошибка отправки на Formspree:', err);
   }
-
+  
+  // Сохраняем локально (для админки)
   const orders = JSON.parse(localStorage.getItem('biantica_orders') || '[]');
   orders.push(order);
   localStorage.setItem('biantica_orders', JSON.stringify(orders));
+  
+  // Передаём на страницу "спасибо"
   sessionStorage.setItem('last_order', JSON.stringify(order));
+  
+  // Очищаем корзину
   bianticaCart.clear();
-  location.href = '/thanks';
+  
+  // Редирект ТОЛЬКО если отправка успешна
+  if (sendSuccess) {
+    // Показываем краткое уведомление перед редиректом
+    submitBtn.textContent = '✓ Заказ отправлен!';
+    submitBtn.style.background = '#10b981';
+    setTimeout(() => {
+      location.href = '/thanks';
+    }, 1500);
+  } else {
+    // Показываем ошибку
+    submitBtn.textContent = '✗ Ошибка отправки. Попробуйте ещё раз';
+    submitBtn.style.background = '#ef4444';
+    submitBtn.disabled = false;
+    
+    // Показываем сообщение под кнопкой
+    let errorMsg = document.getElementById('send-error');
+    if (!errorMsg) {
+      errorMsg = document.createElement('p');
+      errorMsg.id = 'send-error';
+      errorMsg.style.cssText = 'color: #ef4444; margin-top: 12px; font-size: 13px;';
+      submitBtn.parentNode.appendChild(errorMsg);
+    }
+    errorMsg.textContent = 'Не удалось отправить заказ. Проверьте подключение к интернету или напишите нам напрямую.';
+  }
 });
 
 function deliveryLabel(v) {
